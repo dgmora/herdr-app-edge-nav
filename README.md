@@ -82,6 +82,8 @@ vim.pack.add({ { src = 'https://github.com/sebcbi1/herdr-app-edge-nav', name = '
 { 'sebcbi1/herdr-app-edge-nav', event = 'VeryLazy' }
 ```
 
+On Herdr.app 0.1.19 and later, Edge Nav forwards the shortcut over the same terminal connection as normal typing. Older versions can forward directly to local Neovim through its RPC socket. For Vim or an unavailable socket, the mod uses `hc keys`, which can wait for typing to stop.
+
 In a terminal Herdr.app shows (a herdr-core terminal with the app's `herdr.space` label, and `herdr-app` installed), the plugin:
 
 1. maps the chords bound to `edge-nav.*` in `~/.config/herdr-app/keys.json` (or `$HERDR_APP_HOME`), e.g. `ctrl-left` → `<C-Left>`;
@@ -90,15 +92,13 @@ In a terminal Herdr.app shows (a herdr-core terminal with the app's `herdr.space
 
 ```text
 ctrl-left in a pane running nvim
-  └─ edge-nav mod: focused program is nvim → forward ctrl+left over Neovim RPC
+  └─ edge-nav mod: focused program is nvim → terminal.send_key
        └─ nvim plugin: a window to the left? → move inside nvim
                        at nvim's edge?      → herdr-app do edge-nav.cross-left
                                                 └─ mod: pane / tab / space / wrap
 ```
 
-The local Neovim plugin creates an RPC socket under `~/.cache/herdr-edge-nav/`
-so the mod can forward shortcuts immediately. When the socket is unavailable,
-the mod falls back to `hc keys`.
+The Neovim plugin creates the compatibility socket under `~/.cache/herdr-edge-nav/`.
 
 Anywhere else it does nothing: no keymaps. The only cost is one `hc get` when `HC_TERMINAL_ID` is set.
 
