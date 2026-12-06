@@ -1,5 +1,5 @@
 // edge-nav: directional pane navigation that crosses into the adjacent tab
-// (left/right) or space (up/down) at a pane edge, with optional wrap-around.
+// (left/right) or agent (up/down) at a pane edge, with optional wrap-around.
 // Port of the herdr-edge-nav TUI plugin (github.com/sebcbi1/herdr-edge-nav).
 //
 // Keys (keys.json): "ctrl-left": "edge-nav.left", ... (also right/up/down).
@@ -16,7 +16,6 @@ import { nextCommand, focused, run, panes, spaces, keys, commands, hc } from "he
 
 // Options.
 const TRAVERSE_TABS = true;   // left/right at an edge crosses into the adjacent tab
-const TRAVERSE_SPACES = true; // up/down at an edge crosses into the adjacent space
 const WRAP = true;            // wrap to the first/last tab or space (or the opposite pane edge)
 
 // pane.go applies a moment after run() returns: wait this long for focus to
@@ -26,7 +25,6 @@ const MAX_WALK = 64;
 
 const DIRECTIONS = ["left", "right", "up", "down"];
 const OPPOSITE = { left: "right", right: "left", up: "down", down: "up" };
-const OFFSET = { left: -1, up: -1, right: 1, down: 1 };
 const VIM = new Set(["nvim", "vim", "vi"]);
 
 const focusedPane = () => focused()?.pane ?? null;
@@ -72,23 +70,26 @@ async function nav(direction, vimAware, cx) {
 
   if (await go(direction, cx)) return;
 
-  const horizontal = direction === "left" || direction === "right";
+  if (direction === "up" || direction === "down") {
+    run(direction === "up" ? "agent.prev" : "agent.next");
+    return;
+  }
   const opposite = OPPOSITE[direction];
 
-  if (!(horizontal ? TRAVERSE_TABS : TRAVERSE_SPACES)) {
+  if (!TRAVERSE_TABS) {
     if (WRAP) await walkToEdge(opposite, cx);
     return;
   }
 
   const space = spaces().find((s) => s.active);
-  const list = horizontal ? (space?.tabs ?? []).filter((t) => !t.settled || t.active) : spaces();
+  const list = (space?.tabs ?? []).filter((t) => !t.settled || t.active);
   const current = list.findIndex((x) => x.active);
   if (current < 0 || list.length < 2) {
     if (WRAP) await walkToEdge(opposite, cx);
     return;
   }
 
-  let next = current + OFFSET[direction];
+  let next = current + (direction === "left" ? -1 : 1);
   const wrapped = next < 0 || next >= list.length;
   if (wrapped) {
     if (!WRAP) return;
@@ -96,13 +97,8 @@ async function nav(direction, vimAware, cx) {
   }
 
   const target = list[next].id;
-  if (horizontal) {
-    run("tab.select", { id: target });
-    await settleOn(() => focused()?.tab, target, cx);
-  } else {
-    run("space.select", { id: target });
-    await settleOn(() => focused()?.space, target, cx);
-  }
+  run("tab.select", { id: target });
+  await settleOn(() => focused()?.tab, target, cx);
 
   // After a wrap, land on the pane nearest the side we came from.
   if (wrapped) await walkToEdge(opposite, cx);
