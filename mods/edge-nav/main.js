@@ -1,5 +1,4 @@
-// edge-nav: directional pane navigation that crosses into the adjacent tab
-// (left/right) or agent (up/down) at a pane edge, with optional wrap-around.
+// edge-nav: directional pane navigation with optional tab traversal at left/right edges.
 // Port of the herdr-edge-nav TUI plugin (github.com/sebcbi1/herdr-edge-nav).
 //
 // Keys (keys.json): "ctrl-left": "edge-nav.left", ... (also right/up/down).
@@ -68,12 +67,12 @@ async function nav(direction, vimAware, cx) {
     return;
   }
 
-  if (await go(direction, cx)) return;
-
   if (direction === "up" || direction === "down") {
-    run(direction === "up" ? "agent.prev" : "agent.next");
+    run("pane.go", { direction });
     return;
   }
+
+  if (await go(direction, cx)) return;
   const opposite = OPPOSITE[direction];
 
   if (!TRAVERSE_TABS) {
