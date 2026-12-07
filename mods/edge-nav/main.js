@@ -82,12 +82,15 @@ async function nav(direction, vimAware, cx) {
     return;
   }
 
+  // A zoomed pane hides its neighbours: moving to one would swap which pane fills the tab.
+  const zoomed = pane?.zoomed ?? false;
+
   if (direction === "up" || direction === "down") {
-    run("pane.go", { direction });
+    if (!zoomed) run("pane.go", { direction });
     return;
   }
 
-  if (await go(direction, cx)) return;
+  if (!zoomed && (await go(direction, cx))) return;
   const opposite = OPPOSITE[direction];
 
   if (!TRAVERSE_TABS) {
