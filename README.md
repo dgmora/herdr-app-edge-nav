@@ -82,8 +82,6 @@ vim.pack.add({ { src = 'https://github.com/sebcbi1/herdr-app-edge-nav', name = '
 { 'sebcbi1/herdr-app-edge-nav', event = 'VeryLazy' }
 ```
 
-On Herdr.app 0.1.19 and later, Edge Nav forwards the shortcut over the same terminal connection as normal typing. Older versions can forward directly to local Neovim through its RPC socket. For Vim or an unavailable socket, the mod uses `hc keys`, which can wait for typing to stop.
-
 In a terminal Herdr.app shows (a herdr-core terminal with the app's `herdr.space` label, and `herdr-app` installed), the plugin:
 
 1. maps the chords bound to `edge-nav.*` in `~/.config/herdr-app/keys.json` (or `$HERDR_APP_HOME`), e.g. `ctrl-left` → `<C-Left>`;
