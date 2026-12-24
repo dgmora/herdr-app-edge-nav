@@ -5,6 +5,7 @@
 // Commands:
 //   left|right|up|down              Neovim-aware: in an nvim/vim pane the bound
 //                                   chord is forwarded into the editor instead.
+//                                   A tuicr pane gets the chord the same way.
 //   cross-left|right|up|down        Same move, never forwarded: what the Neovim
 //                                   plugin calls at its own window edge.
 //
@@ -25,6 +26,8 @@ const MAX_WALK = 64;
 const DIRECTIONS = ["left", "right", "up", "down"];
 const OPPOSITE = { left: "right", right: "left", up: "down", down: "up" };
 const VIM = new Set(["nvim", "vim", "vi"]);
+// Matched by process name: programs.json does not list these, so their key is "program".
+const OWN_PANES = new Set(["tuicr"]);
 
 const focusedPane = () => focused()?.pane ?? null;
 
@@ -75,7 +78,7 @@ async function forwardToNeovim(terminal, direction) {
 async function nav(direction, vimAware, cx) {
   const pane = panes().find((p) => p.focused);
 
-  if (vimAware && pane?.terminal && VIM.has(pane.program?.key)) {
+  if (vimAware && pane?.terminal && (VIM.has(pane.program?.key) || OWN_PANES.has(pane.program?.name))) {
     const chord = boundChord(direction);
     if (commands().some((command) => command.name === "terminal.send_key")) {
       run("terminal.send_key", { terminal: pane.terminal, keys: chord });
