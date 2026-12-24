@@ -6,7 +6,6 @@ A [Herdr.app](https://herdr.dev) mod for directional pane navigation that keeps 
 - **Up/down** at the edge crosses into the adjacent **space**.
 - At the first/last tab or space it **wraps around** and lands on the pane nearest the side you came from.
 - **Neovim-aware** (optional): the same keys move between Neovim splits first and only reach Herdr at Neovim's own window edge.
-- **tuicr panes** keep these keys, to move between tuicr's own panels. They don't cross into Herdr panes from there.
 
 ![Edge Nav](preview.png)
 
